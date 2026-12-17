@@ -9,42 +9,31 @@ import {
 	withParent,
 } from "@kokoro/rig";
 import { Container } from "pixi.js";
+import { type Message, messageSchema } from "../src/message.ts";
+import { touch } from "../src/touch.ts";
 
 const SIZE = 768;
 const kv: Record<string, number> = {};
-const send = (part: string, dur: number) => {
-	kv[part] = dur;
+
+const socket = new WebSocket(`ws://${location.host}/ws`);
+socket.addEventListener("message", (event) => {
+	const result = messageSchema.safeParse(JSON.parse(event.data));
+	if (!result.success) return;
+	kv[result.data.part] = result.data.dur;
+});
+
+const send = (message: Message) => {
+	if (socket.readyState !== WebSocket.OPEN) return;
+	socket.send(JSON.stringify(message));
 };
 
-function touch(
-	part: string,
-	node: Container,
-	hit: (x: number, y: number) => boolean,
-) {
-	let timer: NodeJS.Timeout | undefined;
+const app = await setupCanvas(document.body);
+const nodes = drawPSD(await walkPSD("./static/character.psd"), 100, 100);
+const character = new Container();
+for (const node of nodes) character.addChild(node.container);
+app.stage.addChild(character);
 
-	node.eventMode = "static";
-	node.on("pointerdown", (e) => {
-		const { x, y } = e.getLocalPosition(node);
-		if (!hit(x, y)) return;
-		const start = performance.now();
-		clearInterval(timer);
-		timer = setInterval(
-			() => send(part, (performance.now() - start) / 1000),
-			50,
-		);
-	});
-
-	const release = () => {
-		if (timer === undefined) return;
-		clearInterval(timer);
-		timer = undefined;
-		send(part, 0);
-	};
-	for (const type of ["pointerup", "pointercancel", "blur"])
-		addEventListener(type, release);
-}
-
+// キャラクター定義
 const bump = (u: number, v: number, cu: number, cv: number, r: number) =>
 	Math.exp(-((u - cu) ** 2 + (v - cv) ** 2) / r ** 2);
 const neutral: Pose = () => ({ tx: 0, ty: 0 });
@@ -64,24 +53,16 @@ function spring(stiffness: number, damping: number) {
 	};
 }
 
-const app = await setupCanvas(document.body);
-const nodes = drawPSD(await walkPSD("./static/character.psd"), 50, 50);
-const character = new Container();
-for (const node of nodes) character.addChild(node.container);
-app.stage.addChild(character);
-
 const face = new Rig(nodes.filter((node) => node.name === "face"));
 const ears = new Rig(nodes.filter((node) => node.name === "ears"));
 const looks = ["default", "sad", "angry"];
 const expression = new Switcher(nodes, looks);
 const cheeks = spring(400, 14);
+// キャラクター定義
 
-touch(
-	"cheeks",
-	character,
-	(x, y) =>
-		y > 470 && y < 600 && ((x > 190 && x < 320) || (x > 440 && x < 590)),
-);
+const hit = (x: number, y: number) =>
+	y > 470 && y < 600 && ((x > 190 && x < 320) || (x > 440 && x < 590));
+touch("cheeks", character, hit, send);
 
 app.ticker.add((ticker) => {
 	const scale = Math.min(app.screen.width, app.screen.height) / SIZE;
@@ -89,6 +70,7 @@ app.ticker.add((ticker) => {
 	character.x = (app.screen.width - SIZE * scale) / 2;
 	character.y = (app.screen.height - SIZE * scale) / 2;
 
+	//キャラクター定義
 	const dur = kv.cheeks ?? 0;
 	const amount = cheeks(
 		1 - Math.exp(-dur),
@@ -102,4 +84,5 @@ app.ticker.add((ticker) => {
 	expression.apply(
 		Object.fromEntries(looks.map((name) => [name, name === look])),
 	);
+	//キャラクター定義
 });

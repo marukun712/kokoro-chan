@@ -6,7 +6,9 @@
       "name": "kokoro-chan",
       "dependencies": {
         "@kokoro/rig": "npm:@jsr/kokoro__rig@^0.10.2",
+        "mathjs": "^15.3.0",
         "pixi.js": "^8.23.0",
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.11",

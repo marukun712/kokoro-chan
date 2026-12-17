@@ -12,10 +12,12 @@
 	},
 	"dependencies": {
 		"@kokoro/rig": "npm:@jsr/kokoro__rig@^0.10.2",
-		"pixi.js": "^8.23.0"
+		"mathjs": "^15.3.0",
+		"pixi.js": "^8.23.0",
+		"zod": "^4.6.7"
 	},
 	"scripts": {
-		"typecheck": "bun check",
-		"build": "bun build ./index.html --outdir ./dist --minify && cp -r static dist"
+		"dev": "bun run --hot server.ts",
+		"typecheck": "bun check"
 	}
 }
