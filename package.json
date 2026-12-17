@@ -1,0 +1,21 @@
+{
+	"name": "kokoro-chan",
+	"module": "index.ts",
+	"type": "module",
+	"private": true,
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/bun": "latest"
+	},
+	"peerDependencies": {
+		"typescript": "^5"
+	},
+	"dependencies": {
+		"@kokoro/rig": "npm:@jsr/kokoro__rig@^0.10.2",
+		"pixi.js": "^8.23.0"
+	},
+	"scripts": {
+		"typecheck": "bun check",
+		"build": "bun build ./index.html --outdir ./dist --minify && cp -r static dist"
+	}
+}
