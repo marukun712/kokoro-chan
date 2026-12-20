@@ -1,12 +1,23 @@
-import { type Message, messageSchema } from "./src/message.ts";
+import { z } from "zod";
+import { createMessageSchema, type Message } from "./src/message.ts";
 import index from "./static/index.html";
 
 const TOPIC = "send";
 
+const pack = process.argv[2];
+if (!pack) throw new Error("usage: bun server.ts <pack path>");
+
+const source = Bun.YAML.parse(await Bun.file(`${pack}/pack.yaml`).text());
+const { psd, inputs } = z
+	.object({ psd: z.string(), inputs: z.array(z.string()) })
+	.parse(source);
+const messageSchema = createMessageSchema(inputs);
+
 const server = Bun.serve({
 	routes: {
 		"/": index,
-		"/static/character.psd": new Response(Bun.file("./static/character.psd")),
+		"/pack.json": Response.json(source),
+		"/pack.psd": new Response(Bun.file(`${pack}/${psd}`)),
 	},
 	fetch(req) {
 		if (new URL(req.url).pathname !== "/ws") {

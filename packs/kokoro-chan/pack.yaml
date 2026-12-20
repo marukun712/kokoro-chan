@@ -1,0 +1,100 @@
+psd: character.psd
+
+rig:
+  parent: face
+  children: [ears, front_hair, back_hair]
+
+faces:
+  list: [default, sad, angry, tired, wink]
+  default: default
+
+inputs: [pat, headache, sleepy, poke, call]
+
+states:
+  time: time + dt
+  happy: "min(1, max(0, happy + (pat > 0 ? 1 : -0.4) * dt))"
+  pain: "min(1, max(0, pain + (headache > 0 ? 0.8 : pat > 0 ? -0.6 : -0.2) * dt))"
+  sleep: "min(1, max(0, sleep + (sleepy > 0 ? 0.4 : pat > 0 ? 0.15 : call > 0 ? -2 : -0.05) * dt))"
+  shock: "min(1, max(0, shock + (poke > 0 ? 4 : -1.5) * dt))"
+  anger: "min(1, max(0, anger + (pat > 3 or poke > 1 ? 0.8 : -0.3) * dt))"
+  alert: "min(1, max(0, alert + (call > 0 ? 3 : -0.8) * dt))"
+
+reactions:
+  face:
+    poses: []
+    face: "anger > 0.5 ? 'angry' : shock > 0.3 ? 'tired' : pain > 0.2 ? 'sad' : sleep > 0.5 ? 'tired' : happy > 0.3 ? 'wink' : 'default'"
+
+  breathe:
+    poses:
+      - rig: face
+        tx: 0
+        ty: fromTop * sin(time * 2) * 0.004
+      - rig: back_hair
+        tx: fromBottom * sin(time * 1.3) * 0.01
+        ty: 0
+
+  happy:
+    poses:
+      - rig: face
+        tx: sin(time * 3) * 0.01 * happy
+        ty: 0
+      - rig: ears
+        tx: fromTop * sin(time * 7) * 0.05 * happy
+        ty: 0
+      - rig: front_hair
+        tx: fromBottom * sin(time * 7) * 0.03 * happy
+        ty: 0
+      - rig: back_hair
+        tx: fromBottom * sin(time * 7) * 0.03 * happy
+        ty: 0
+
+  pain:
+    poses:
+      - rig: face
+        tx: sin(time * 30) * 0.003 * pain
+        ty: 0.02 * pain
+      - rig: ears
+        tx: 0
+        ty: fromTop * 0.15 * pain
+
+  sleep:
+    poses:
+      - rig: face
+        tx: fromTop * 0.03 * sleep
+        ty: fromTop * (0.02 + sin(time * 1.5) * 0.01) * sleep
+      - rig: ears
+        tx: 0
+        ty: fromTop * 0.2 * sleep
+
+  shock:
+    poses:
+      - rig: face
+        tx: 0
+        ty: -0.02 * shock
+      - rig: ears
+        tx: 0
+        ty: -fromTop * 0.1 * shock
+      - rig: front_hair
+        tx: fromBottom * sin(time * 20) * 0.03 * shock
+        ty: 0
+      - rig: back_hair
+        tx: fromBottom * sin(time * 20) * 0.03 * shock
+        ty: 0
+
+  anger:
+    poses:
+      - rig: face
+        tx: sin(time * 40) * 0.004 * anger
+        ty: 0
+      - rig: ears
+        tx: 0
+        ty: fromTop * 0.1 * anger
+
+  alert:
+    poses:
+      - rig: face
+        tx: -0.01 * alert
+        ty: -0.005 * alert
+      - rig: ears
+        tx: 0
+        ty: -fromTop * 0.08 * alert
