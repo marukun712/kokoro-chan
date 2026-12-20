@@ -7,6 +7,7 @@
       "dependencies": {
         "@kokoro/rig": "npm:@jsr/kokoro__rig@^0.10.2",
         "mathjs": "^15.3.0",
+        "pixi-viewport": "^7.1.0",
         "pixi.js": "^8.23.0",
         "zod": "^4.6.7",
       },
@@ -89,6 +90,8 @@
     "pako": ["pako@2.1.0", "https://npm.flatt.tech/pako/-/pako-2.1.0.tgz", {}, "sha512-w+eufiZ1WuJYgPXbV/PO3NCMEc3xqylkKHzp8bxp1uW4qaSNQUkwmLLEc3kKsfz8lpV1F8Ht3U1Cm+9Srog2ug=="],
 
     "parse-svg-path": ["parse-svg-path@0.2.0", "https://npm.flatt.tech/parse-svg-path/-/parse-svg-path-0.2.0.tgz", {}, "sha512-Tf7FFIrguPKQwzD4pWnYkR2VOv3raoHeKED80Bm+BYHI3KxC8KsgsGC5+fSMzAGDA6UEk4bHvmi+RsjmL3khpg=="],
+
+    "pixi-viewport": ["pixi-viewport@7.1.0", "https://npm.flatt.tech/pixi-viewport/-/pixi-viewport-7.1.0.tgz", { "peerDependencies": { "pixi.js": ">=8" } }, "sha512-6CYUDEGImcmbE+kr8+QEBZQdz21nhkWXcKWzWMStWnhx4dqw7aNQEQVcYQ/0LgQamNOjFw7+vXehhwu4mT2ohQ=="],
 
     "pixi.js": ["pixi.js@8.23.0", "https://npm.flatt.tech/pixi.js/-/pixi.js-8.23.0.tgz", { "dependencies": { "@types/earcut": "^3.0.0", "@webgpu/types": "^0.1.69", "@xmldom/xmldom": "^0.8.15", "colord": "^2.11.0", "earcut": "^3.0.2", "eventemitter3": "^5.0.1", "gifuct-js": "^2.1.2", "ismobilejs": "^1.1.1", "parse-svg-path": "^0.2.0", "tiny-lru": "^11.4.7" } }, "sha512-RkWSwo+mAR0d7MKnJ20IjKkWGPdFh1C0adBRYYLa+SGdxTfbrr6RnQyZZRwjBaG/bDAIQqgBcTBbiNsN6iKFVQ=="],
 

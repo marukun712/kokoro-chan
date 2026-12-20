@@ -9,7 +9,7 @@ import {
 import type { Ticker } from "pixi.js";
 
 type KV = Record<string, number>;
-export type Reaction = { poses: Pose[]; face?: string };
+export type Reaction = { poses: Record<string, Pose[]>; face?: string };
 type Handler<K extends KV, P extends keyof K> = (
 	value: K[P],
 	dt: number,
@@ -47,7 +47,7 @@ export type BodyDef = {
 
 export class Body {
 	private parent: Rig;
-	private children: Rig[];
+	private children: Map<string, Rig>;
 	private expressions: Map<string, Rig>;
 	private switcher: Switcher;
 
@@ -57,20 +57,23 @@ export class Body {
 	) {
 		const rig = (name: string) => new Rig(nodes.filter(psdGroup(name)));
 		this.parent = rig(def.rig.parent);
-		this.children = def.rig.children.map((name) => rig(name));
+		this.children = new Map(def.rig.children.map((name) => [name, rig(name)]));
 		this.expressions = new Map(def.faces.list.map((name) => [name, rig(name)]));
 		this.switcher = new Switcher(nodes, def.faces.list);
 	}
 
 	render(reactions: Reaction[]) {
-		const poses = reactions.flatMap((reaction) => reaction.poses);
+		const poses = (name: string) =>
+			reactions.flatMap((reaction) => reaction.poses[name] ?? []);
+		const parentPoses = poses(this.def.rig.parent);
 		const look =
 			reactions.find((reaction) => reaction.face)?.face ??
 			this.def.faces.default;
-		const follow = withParent(this.parent, poses);
+		// https://jsr.io/@kokoro/rig (README: 親子リグ - withParent / follow)
+		const follow = withParent(this.parent, parentPoses);
 
-		this.parent.apply(poses);
-		for (const child of this.children) follow(child, []);
+		this.parent.apply(parentPoses);
+		for (const [name, child] of this.children) follow(child, poses(name));
 		const expression = this.expressions.get(look);
 		if (expression) follow(expression, []);
 
@@ -84,8 +87,6 @@ export class Body {
 
 export const easeOut = (t: number) => 1 - Math.exp(-t);
 export const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
-export const gaussian = (d: number, width: number) =>
-	Math.exp(-((d / width) ** 2));
 
 export function spring(stiffness: number, damping: number) {
 	let x = 0;
