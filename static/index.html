@@ -36,10 +36,30 @@
     .repo-card a {
       color: #aaa;
     }
+
+    .controls {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 100;
+    }
+
+    .controls button {
+      margin-bottom: 0;
+      user-select: none;
+      touch-action: none;
+    }
   </style>
 </head>
 
 <body>
+  <nav class="controls">
+    <ul>
+      <li><button type="button" data-part="pat">なでる</button></li>
+      <li><button type="button" data-part="headache">頭痛</button></li>
+      <li><button type="button" data-part="sleepy">眠気</button></li>
+    </ul>
+  </nav>
   <div class="repo-card">
     <div><a href="https://github.com/marukun712/kokoro">@kokoro/rig</a>で動いています。</div>
     <div>エンジニアのための2Dキャラクターメッシュ変形ライブラリです。</div>

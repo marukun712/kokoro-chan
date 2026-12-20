@@ -1,18 +1,13 @@
-import type { Container } from "pixi.js";
-import type { Message } from "./message.ts";
+import type { Message, Part } from "./message.ts";
 
-export function touch(
-	part: string,
-	node: Container,
-	hit: (x: number, y: number) => boolean,
+export function hold(
+	part: Part,
+	button: HTMLElement,
 	send: (message: Message) => void,
 ) {
 	let timer: NodeJS.Timeout | undefined;
 
-	node.eventMode = "static";
-	node.on("pointerdown", (e) => {
-		const { x, y } = e.getLocalPosition(node);
-		if (!hit(x, y)) return;
+	button.addEventListener("pointerdown", () => {
 		const start = performance.now();
 		clearInterval(timer);
 		timer = setInterval(
