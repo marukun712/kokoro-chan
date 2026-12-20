@@ -2,6 +2,7 @@ import { drawPSD, setupCanvas, walkPSD } from "@kokoro/rig";
 import { Container } from "pixi.js";
 import { Viewport } from "pixi-viewport";
 import { Body } from "./character.ts";
+import { createGauges } from "./gauge.ts";
 import { hold } from "./hold.ts";
 import { State } from "./loader.ts";
 import { createMessageSchema, type Message } from "./message.ts";
@@ -48,8 +49,19 @@ viewport.addChild(container);
 
 const body = new Body(nodes, state.def);
 
+const rateStates = Object.entries(state.def.states)
+	.filter(([, s]) => s.rate)
+	.map(([name]) => name);
+const inputRoot = document.getElementById("inputs");
+const stateRoot = document.getElementById("states");
+if (!inputRoot || !stateRoot) throw new Error("gauge root not found");
+const updateInputs = createGauges(inputRoot, parts, 5);
+const updateStates = createGauges(stateRoot, rateStates, 1);
+
 app.ticker.add((ticker) => {
 	const dt = Math.min(ticker.deltaMS / 1000, 1 / 30);
 	const s = state.eval(dt);
-	body.apply(s.ops, s.state);
+	body.apply(s.ops, s.state, s.face);
+	updateInputs(state.kv);
+	updateStates(s.state);
 });

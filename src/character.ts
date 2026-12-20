@@ -10,7 +10,7 @@ import {
 import type { EvalFunction } from "mathjs";
 
 export type TransformExpr = { tx: EvalFunction; ty: EvalFunction };
-export type Ops = { poses: Record<string, TransformExpr>; face?: EvalFunction };
+export type Ops = { poses: Record<string, TransformExpr> };
 
 export type BodyDef = {
 	rig: { parent: string; children: string[] };
@@ -34,7 +34,7 @@ export class Body {
 		this.switcher = new Switcher(nodes, def.faces.list);
 	}
 
-	apply(ops: Ops[], state: Map<string, number>) {
+	apply(ops: Ops[], state: Map<string, number>, look: string) {
 		const poses = (name: string, rig: Rig) =>
 			ops
 				.flatMap((op) => {
@@ -46,10 +46,6 @@ export class Body {
 
 		const parentPoses = poses(this.def.rig.parent, this.parent);
 
-		const op = ops.find((op) => op.face);
-		const look = op?.face
-			? String(op.face.evaluate(state))
-			: this.def.faces.default;
 		const follow = withParent(this.parent, parentPoses);
 
 		this.parent.apply(parentPoses);

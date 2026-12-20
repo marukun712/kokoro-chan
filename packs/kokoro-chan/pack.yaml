@@ -12,18 +12,35 @@ inputs: [pat, headache, sleepy, poke, call]
 
 states:
   time: time + dt
-  happy: "min(1, max(0, happy + (pat > 0 ? 1 : -0.4) * dt))"
-  pain: "min(1, max(0, pain + (headache > 0 ? 0.8 : pat > 0 ? -0.6 : -0.2) * dt))"
-  sleep: "min(1, max(0, sleep + (sleepy > 0 ? 0.4 : pat > 0 ? 0.15 : call > 0 ? -2 : -0.05) * dt))"
-  shock: "min(1, max(0, shock + (poke > 0 ? 4 : -1.5) * dt))"
-  anger: "min(1, max(0, anger + (pat > 3 or poke > 1 ? 0.8 : -0.3) * dt))"
-  alert: "min(1, max(0, alert + (call > 0 ? 3 : -0.8) * dt))"
+  happy:
+    when: "pat > 0"
+    rise: 1
+    fall: 0.4
+  pain:
+    rate: "headache > 0 ? 0.8 : pat > 0 ? -0.6 : -0.2"
+  sleep:
+    rate: "sleepy > 0 ? 0.4 : pat > 0 ? 0.15 : call > 0 ? -2 : -0.05"
+  shock:
+    when: "poke > 0"
+    rise: 4
+    fall: 1.5
+  anger:
+    when: "pat > 3 or poke > 1"
+    rise: 0.8
+    fall: 0.3
+  alert:
+    when: "call > 0"
+    rise: 3
+    fall: 0.8
+
+face:
+  - angry: anger > 0.5
+  - tired: shock > 0.3
+  - sad: pain > 0.2
+  - tired: sleep > 0.5
+  - wink: happy > 0.3
 
 reactions:
-  face:
-    poses: []
-    face: "anger > 0.5 ? 'angry' : shock > 0.3 ? 'tired' : pain > 0.2 ? 'sad' : sleep > 0.5 ? 'tired' : happy > 0.3 ? 'wink' : 'default'"
-
   breathe:
     poses:
       - rig: face
