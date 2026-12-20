@@ -3,9 +3,8 @@ import { Container } from "pixi.js";
 import { Viewport } from "pixi-viewport";
 import { Body } from "./character.ts";
 import { createGauges } from "./gauge.ts";
-import { hold } from "./hold.ts";
 import { State } from "./loader.ts";
-import { createMessageSchema, type Message } from "./message.ts";
+import { createMessageSchema } from "./message.ts";
 
 const response = await fetch("/pack.json");
 const source = await response.json();
@@ -13,22 +12,19 @@ const state = new State(source);
 const parts = state.def.inputs;
 
 const messageSchema = createMessageSchema(parts);
+const dialog = document.getElementById("dialog");
 const socket = new WebSocket(`ws://${location.host}/ws`);
 socket.addEventListener("message", (event) => {
 	const result = messageSchema.safeParse(JSON.parse(event.data));
 	if (!result.success) return;
-	state.kv.set(result.data.part, result.data.dur);
+	const data = result.data;
+	if ("part" in data) state.kv.set(data.part, data.dur);
+	if ("voice" in data) new Audio(`/voices/${data.voice}`).play();
+	if ("text" in data && dialog) {
+		dialog.textContent = data.text;
+		dialog.hidden = data.text === "";
+	}
 });
-
-const send = (message: Message) => {
-	if (socket.readyState !== WebSocket.OPEN) return;
-	socket.send(JSON.stringify(message));
-};
-
-for (const part of parts) {
-	const button = document.querySelector(`button[data-part="${part}"]`);
-	if (button instanceof HTMLElement) hold(part, button, send);
-}
 
 const app = await setupCanvas(document.body);
 const nodes = drawPSD(await walkPSD("/pack.psd"), 20, 20);

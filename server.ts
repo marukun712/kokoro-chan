@@ -12,12 +12,19 @@ const { psd, inputs } = z
 	.object({ psd: z.string(), inputs: z.array(z.string()) })
 	.parse(source);
 const messageSchema = createMessageSchema(inputs);
+const voices = Array.from(new Bun.Glob("*").scanSync(`${pack}/voices`)).sort();
 
 const server = Bun.serve({
 	routes: {
 		"/": index,
 		"/pack.json": Response.json(source),
 		"/pack.psd": new Response(Bun.file(`${pack}/${psd}`)),
+		"/voices": Response.json(voices),
+		"/voices/:index": (req) => {
+			const name = voices[Number(req.params.index)];
+			if (!name) return new Response("Not Found", { status: 404 });
+			return new Response(Bun.file(`${pack}/voices/${name}`));
+		},
 	},
 	fetch(req) {
 		if (new URL(req.url).pathname !== "/ws") {

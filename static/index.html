@@ -49,6 +49,16 @@
       user-select: none;
       touch-action: none;
     }
+
+    #dialog {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: min(40rem, 90vw);
+    }
+
     .gauges {
       position: fixed;
       bottom: 1rem;
@@ -61,15 +71,7 @@
 </head>
 
 <body>
-  <nav class="controls">
-    <ul>
-      <li><button type="button" data-part="pat">なでる</button></li>
-      <li><button type="button" data-part="headache">頭痛</button></li>
-      <li><button type="button" data-part="sleepy">眠気</button></li>
-      <li><button type="button" data-part="poke">つつく</button></li>
-      <li><button type="button" data-part="call">呼ぶ</button></li>
-    </ul>
-  </nav>
+  <article id="dialog" hidden></article>
   <article class="gauges">
     <strong>input</strong>
     <div id="inputs"></div>
